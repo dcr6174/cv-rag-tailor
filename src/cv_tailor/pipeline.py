@@ -263,3 +263,17 @@ def _row_fraction(row) -> float:
     if total:
         return len(row.covered_skills) / total
     return {"covered": 1.0, "partial": 0.5, "missing": 0.0}[row.status]
+
+
+def match_score(coverage: CoverageMatrix) -> float:
+    """A 0-100 summary of the requirement-coverage matrix, used to sort
+    and compare tracked applications. Hard requirements count fully,
+    preferred ones for half. It is derived from the matrix (never shown
+    without it) and is not an ATS prediction."""
+    hard = [r for r in coverage.rows if r.requirement.kind == "hard"]
+    pref = [r for r in coverage.rows if r.requirement.kind == "preferred"]
+    weight = len(hard) + 0.5 * len(pref)
+    if not weight:
+        return 0.0
+    got = sum(_row_fraction(r) for r in hard) + 0.5 * sum(_row_fraction(r) for r in pref)
+    return round(100 * got / weight, 1)

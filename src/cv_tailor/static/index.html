@@ -128,6 +128,55 @@
   .hidden { display: none; }
   .err { background: var(--gap-soft); border: 1px solid #e5c4b6; color: var(--gap); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-top: 12px; }
   footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 34px; }
+  /* Tracker */
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .trk-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .trk-toolbar .row { gap: 8px; }
+  .trk-next { color: var(--muted); font-size: 13px; }
+  .trk-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+  input.field, select.field {
+    width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px;
+    font: inherit; font-size: 14px; background: #fdfcfa; color: var(--ink);
+  }
+  input.field:focus, select.field:focus, .move:focus, .app-open:focus-visible, .btn:focus-visible, .tabs button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 1px;
+  }
+  .board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .col { background: #f4f0e8; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; min-height: 140px; }
+  .col h3 { display: flex; justify-content: space-between; align-items: center; margin: 2px 2px 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .col h3 .count { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; font-size: 11.5px; color: var(--ink); letter-spacing: 0; }
+  .col .empty { color: var(--muted); font-size: 12.5px; text-align: center; padding: 14px 4px; }
+  .app-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(28,27,26,.04); }
+  .app-card.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .app-open { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+  .app-open strong { display: block; font-size: 13.5px; line-height: 1.3; overflow-wrap: anywhere; }
+  .app-open span { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.35; margin-top: 2px; overflow-wrap: anywhere; }
+  .app-meta { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 7px 0; font-size: 11.5px; color: var(--muted); }
+  .app-meta .due.over { color: var(--gap); font-weight: 600; }
+  .move { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; font: inherit; font-size: 12px; background: #fdfcfa; color: var(--ink); cursor: pointer; }
+  .pill.st-saved { background: var(--accent-soft); color: var(--accent); }
+  .pill.st-applied { background: #e9eef6; color: #3c5a85; }
+  .pill.st-interview { background: var(--warn-soft); color: var(--warn); }
+  .pill.st-offer { background: var(--good-soft); color: var(--good); }
+  .pill.st-rejected { background: var(--gap-soft); color: var(--gap); }
+  .pill.st-withdrawn { background: #eeece8; color: var(--muted); }
+  .detail-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+  .detail-head h2 { overflow-wrap: anywhere; }
+  .tline { border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; background: #fdfcfa; font-size: 14px; }
+  .tline.verb { border-left-color: var(--good); } .tline.reph { border-left-color: var(--warn); } .tline.refr { border-left-color: var(--accent); }
+  .okline { background: var(--good-soft); border: 1px solid #c8e0d2; color: var(--good); border-radius: 10px; padding: 8px 14px; font-size: 13.5px; margin-top: 12px; }
+  details summary { cursor: pointer; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+  .jd-text { white-space: pre-wrap; font-size: 13px; color: var(--muted); background: #fdfcfa; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; max-height: 220px; overflow: auto; }
+  @media (max-width: 1040px) { .board { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) {
+    .board { grid-template-columns: 1fr; }
+    .trk-grid2 { grid-template-columns: 1fr; }
+    .tabs { flex-wrap: wrap; }
+    .tabs button { padding: 8px 14px; font-size: 13px; }
+    .wrap { padding: 28px 14px 72px; }
+    .card { padding: 16px; }
+  }
   @media (max-width: 780px) {
     .cols { grid-template-columns: 1fr; }
     h1 { font-size: 26px; }
@@ -147,6 +196,7 @@
   <div class="tabs">
     <button id="tab-tailor" class="on">Tailor a CV</button>
     <button id="tab-rank">Batch rank JDs</button>
+    <button id="tab-tracker">Tracker</button>
   </div>
 
   <!-- TAILOR TAB -->
@@ -176,10 +226,10 @@
         <h2>Requirement coverage</h2>
         <p class="sub">Each requirement from the job description, matched against your real experience. A matrix beats a number - and it is defensible.</p>
         <div class="strip" id="strip"></div>
-        <table>
+        <div class="table-scroll"><table>
           <thead><tr><th style="width:44%">Requirement</th><th>Type</th><th>Status</th><th>Covered / missing</th><th>Evidence</th></tr></thead>
           <tbody id="cov"></tbody>
-        </table>
+        </table></div>
         <div id="gaps-block" style="margin-top:14px"></div>
       </div>
 
@@ -239,7 +289,58 @@
     </div>
   </div>
 
-  <footer>Runs fully offline. Files are processed in memory and never stored.</footer>
+
+  <!-- TRACKER TAB -->
+  <div id="pane-tracker" class="hidden">
+    <div class="card">
+      <h2>Job Hunt Copilot</h2>
+      <p class="sub">Track every application locally in a SQLite file on this computer. Match scores summarise the requirement-coverage matrix (hard requirements count fully, preferred count half) - open an application to see the matrix itself.</p>
+      <div class="strip" id="trk-stats" aria-live="polite"></div>
+      <div class="trk-next" id="trk-next"></div>
+    </div>
+
+    <div class="trk-toolbar">
+      <div class="row">
+        <button class="btn primary" id="trk-new-toggle" aria-expanded="false" aria-controls="trk-new">+ New application</button>
+        <a class="btn" id="trk-csv" href="/api/applications/export.csv" download>Export CSV</a>
+      </div>
+      <div class="row">
+        <label class="sr-only" for="trk-sort">Sort cards by</label>
+        <select class="field" id="trk-sort" style="width:auto">
+          <option value="updated">Recently updated</option>
+          <option value="score">Best match first</option>
+          <option value="follow">Follow-up date</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card hidden" id="trk-new">
+      <h2>New application</h2>
+      <p class="sub">Paste the job description. Company and role are detected from the text if you leave them blank - nothing is fetched from the URL.</p>
+      <label class="field-label" for="trk-jd">Job description</label>
+      <textarea id="trk-jd" placeholder="Paste the full job description here."></textarea>
+      <div class="trk-grid2">
+        <div><label class="field-label" for="trk-company">Company</label><input class="field" id="trk-company" placeholder="Auto-detect from the JD"></div>
+        <div><label class="field-label" for="trk-role">Role</label><input class="field" id="trk-role" placeholder="Auto-detect from the JD"></div>
+        <div><label class="field-label" for="trk-url">Job URL (optional, stored only)</label><input class="field" id="trk-url" type="url" placeholder="https://"></div>
+        <div><label class="field-label" for="trk-follow">Follow-up date</label><input class="field" id="trk-follow" type="date"></div>
+      </div>
+      <label class="field-label" for="trk-cv">Base CV (paste text; remembered in this browser for the next application)</label>
+      <textarea id="trk-cv" placeholder="Paste your base CV as plain text."></textarea>
+      <div class="row" style="margin-top:16px">
+        <button class="btn primary" id="trk-save">Save application</button>
+        <button class="btn" id="trk-save-tailor">Save and tailor</button>
+        <button class="btn" id="trk-sample">Load the sample job + CV</button>
+      </div>
+      <div id="trk-error" class="err hidden" role="alert"></div>
+    </div>
+
+    <div class="board" id="tracker-board" aria-label="Applications by status"></div>
+
+    <div class="card hidden" id="trk-detail" aria-live="polite"></div>
+  </div>
+
+  <footer>Runs fully offline. Uploaded files are processed in memory and never stored; tracked applications live only in your local SQLite file.</footer>
 </div>
 
 <script>
@@ -250,11 +351,15 @@ let selected = null;
 // Tabs
 $("tab-tailor").onclick = () => switchTab("tailor");
 $("tab-rank").onclick = () => switchTab("rank");
+$("tab-tracker").onclick = () => switchTab("tracker");
 function switchTab(which) {
-  $("tab-tailor").classList.toggle("on", which === "tailor");
-  $("tab-rank").classList.toggle("on", which === "rank");
-  $("pane-tailor").classList.toggle("hidden", which !== "tailor");
-  $("pane-rank").classList.toggle("hidden", which !== "rank");
+  ["tailor", "rank", "tracker"].forEach((t) => {
+    $("tab-" + t).classList.toggle("on", which === t);
+    $("tab-" + t).setAttribute("aria-pressed", String(which === t));
+    $("pane-" + t).classList.toggle("hidden", which !== t);
+  });
+  if (which === "tracker") loadTracker();
+  if (location.hash !== "#" + which) history.replaceState(null, "", which === "tailor" ? location.pathname : "#" + which);
 }
 
 // Page budget segmented control
@@ -345,18 +450,7 @@ function renderResults(r) {
   function stat(n, label) { return '<div class="stat"><strong>' + n + '</strong>' + label + "</div>"; }
 
   // Coverage matrix
-  $("cov").innerHTML = c.rows.map((row) => {
-    const [cls, label] = STATUS_PILL[row.status];
-    const refs = row.evidence_ids.map((id) => '<button class="evref" data-ev="' + id + '">' + id + "</button>").join("");
-    const covered = row.covered_skills.map((s) => '<span class="chip">' + esc(s) + "</span>").join("");
-    const missing = row.missing_skills.map((s) => '<span class="chip gap">' + esc(s) + "</span>").join("");
-    const kind = row.requirement.kind === "hard" ? '<span class="pill bad">Hard</span>' : '<span class="pill neutral">Preferred</span>';
-    const years = row.requirement.min_years ? ' <span class="pill neutral">' + row.requirement.min_years + "+ yrs</span>" : "";
-    const note = row.note ? '<div class="hint">' + esc(row.note) + "</div>" : "";
-    return "<tr><td>" + esc(row.requirement.text) + years + note + "</td><td>" + kind + "</td>" +
-      '<td><span class="pill ' + cls + '">' + label + "</span></td>" +
-      "<td>" + covered + missing + "</td><td>" + (refs || '<span class="hint">none</span>') + "</td></tr>";
-  }).join("");
+  $("cov").innerHTML = c.rows.map((row) => covRowHtml(row, true)).join("");
 
   $("gaps-block").innerHTML = r.gaps.length
     ? '<label class="field-label">Gaps - reported, never inserted</label>' + r.gaps.map((g) => '<span class="chip gap">' + esc(g) + "</span>").join("")
@@ -407,6 +501,21 @@ function renderResults(r) {
     };
   });
   $("results").scrollIntoView({ behavior: "smooth" });
+}
+
+function covRowHtml(row, withRefs) {
+  const [cls, label] = STATUS_PILL[row.status];
+  const refs = withRefs
+    ? row.evidence_ids.map((id) => '<button class="evref" data-ev="' + id + '">' + id + "</button>").join("")
+    : row.evidence_ids.map((id) => '<span class="chip">' + esc(id) + "</span>").join("");
+  const covered = row.covered_skills.map((s) => '<span class="chip">' + esc(s) + "</span>").join("");
+  const missing = row.missing_skills.map((s) => '<span class="chip gap">' + esc(s) + "</span>").join("");
+  const kind = row.requirement.kind === "hard" ? '<span class="pill bad">Hard</span>' : '<span class="pill neutral">Preferred</span>';
+  const years = row.requirement.min_years ? ' <span class="pill neutral">' + row.requirement.min_years + "+ yrs</span>" : "";
+  const note = row.note ? '<div class="hint">' + esc(row.note) + "</div>" : "";
+  return "<tr><td>" + esc(row.requirement.text) + years + note + "</td><td>" + kind + "</td>" +
+    '<td><span class="pill ' + cls + '">' + label + "</span></td>" +
+    "<td>" + covered + missing + "</td><td>" + (refs || '<span class="hint">none</span>') + "</td></tr>";
 }
 
 function flash(card) {
@@ -509,6 +618,292 @@ $("rank-go").onclick = async () => {
     $("rank-go").disabled = false; $("rank-go").textContent = "Rank these jobs";
   }
 };
+
+// ---------------- Tracker ----------------
+const STATUSES = ["saved", "applied", "interview", "offer", "rejected", "withdrawn"];
+const STATUS_LABEL = { saved: "Saved", applied: "Applied", interview: "Interview", offer: "Offer", rejected: "Rejected", withdrawn: "Withdrawn" };
+const CV_KEY = "cvTailor.baseCv";
+let trkApps = [];
+let trkSelected = null;
+let trkDetail = null;
+
+function escAttr(s) { return esc(s).replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+function statusPill(st) { return '<span class="pill st-' + st + '">' + STATUS_LABEL[st] + "</span>"; }
+function scorePill(score) {
+  if (score === null || score === undefined) return '<span class="pill neutral">not tailored</span>';
+  const cls = score >= 75 ? "good" : score >= 45 ? "warn" : "bad";
+  return '<span class="pill ' + cls + '" title="Weighted requirement coverage">' + Math.round(score) + "% match</span>";
+}
+function todayIso() { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+function fmtDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso + "T00:00:00");
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
+}
+async function api(path, opts = {}) {
+  const res = await fetch(path, opts);
+  if (res.status === 204) return null;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const d = data.detail;
+    throw new Error(typeof d === "string" ? d : Array.isArray(d) ? d.map((x) => x.msg).join("; ") : "Something went wrong.");
+  }
+  return data;
+}
+function jsonOpts(method, body) {
+  return { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+}
+
+async function loadTracker() {
+  try {
+    const [apps, stats] = await Promise.all([api("/api/applications"), api("/api/stats")]);
+    trkApps = apps;
+    renderStats(stats);
+    renderBoard();
+    if (trkSelected && !trkApps.some((a) => a.id === trkSelected)) closeDetail();
+  } catch (err) {
+    $("tracker-board").innerHTML = '<div class="err">' + esc(err.message) + "</div>";
+  }
+}
+
+function renderStats(s) {
+  const active = s.by_status.saved + s.by_status.applied + s.by_status.interview + s.by_status.offer;
+  const box = (n, label) => '<div class="stat"><strong>' + n + "</strong>" + label + "</div>";
+  $("trk-stats").innerHTML =
+    box(s.total, "tracked") +
+    box(active, "active") +
+    box(s.by_status.interview + s.by_status.offer, "interviews + offers") +
+    box(s.average_match_score === null ? "-" : Math.round(s.average_match_score) + "%", "average match (" + s.scored + " tailored)") +
+    box(s.upcoming_follow_ups.length, "follow-ups in 14 days" + (s.overdue_follow_ups ? ", " + s.overdue_follow_ups + " overdue" : ""));
+  const next = s.upcoming_follow_ups.slice(0, 3).map((f) => esc(f.company) + " (" + fmtDate(f.follow_up) + ")");
+  $("trk-next").innerHTML = next.length ? "Next follow-ups: " + next.join(" · ") : "";
+  STATUSES.forEach((st) => { trkCounts[st] = s.by_status[st] || 0; });
+}
+const trkCounts = {};
+
+function sortedApps(list) {
+  const mode = $("trk-sort").value;
+  const copy = list.slice();
+  if (mode === "score") copy.sort((a, b) => (b.match_score ?? -1) - (a.match_score ?? -1));
+  else if (mode === "follow") copy.sort((a, b) => (a.follow_up || "9999") < (b.follow_up || "9999") ? -1 : (a.follow_up || "9999") > (b.follow_up || "9999") ? 1 : 0);
+  return copy;
+}
+
+function renderBoard() {
+  const today = todayIso();
+  $("tracker-board").innerHTML = STATUSES.map((st) => {
+    const items = sortedApps(trkApps.filter((a) => a.status === st));
+    const cards = items.map((a) => {
+      const due = a.follow_up
+        ? '<span class="due' + (a.follow_up < today && ["saved", "applied", "interview", "offer"].includes(a.status) ? " over" : "") + '">Follow-up ' + fmtDate(a.follow_up) + "</span>"
+        : "";
+      const opts = a.allowed_transitions.map((t) => '<option value="' + t + '">' + STATUS_LABEL[t] + "</option>").join("");
+      return '<article class="app-card' + (a.id === trkSelected ? " sel" : "") + '" data-id="' + a.id + '">' +
+        '<button class="app-open" data-id="' + a.id + '" aria-label="Open ' + escAttr(a.company + ", " + a.role) + '"><strong>' + esc(a.company) + "</strong><span>" + esc(a.role) + "</span></button>" +
+        '<div class="app-meta">' + scorePill(a.match_score) + due + "</div>" +
+        '<label class="sr-only" for="move-' + a.id + '">Move ' + escAttr(a.company) + " to</label>" +
+        '<select class="move" id="move-' + a.id + '" data-id="' + a.id + '"><option value="">Move to...</option>' + opts + "</select>" +
+        "</article>";
+    }).join("") || '<div class="empty">Nothing here yet</div>';
+    return '<section class="col" aria-label="' + STATUS_LABEL[st] + '"><h3>' + STATUS_LABEL[st] + ' <span class="count">' + (trkCounts[st] ?? items.length) + "</span></h3>" + cards + "</section>";
+  }).join("");
+  document.querySelectorAll(".app-open").forEach((b) => { b.onclick = () => openDetail(parseInt(b.dataset.id, 10)); });
+  document.querySelectorAll(".move").forEach((sel) => {
+    sel.onchange = () => { if (sel.value) moveApp(parseInt(sel.dataset.id, 10), sel.value, true); };
+  });
+}
+$("trk-sort").onchange = renderBoard;
+
+async function moveApp(id, status, refocus) {
+  try {
+    await api("/api/applications/" + id, jsonOpts("PATCH", { status }));
+    await loadTracker();
+    if (trkSelected === id) await openDetail(id, false);
+    if (refocus) { const el = $("move-" + id); if (el) el.focus(); }
+  } catch (err) {
+    alert(err.message);
+    loadTracker();
+  }
+}
+
+// New application form
+$("trk-new-toggle").onclick = () => {
+  const open = $("trk-new").classList.toggle("hidden") === false;
+  $("trk-new-toggle").setAttribute("aria-expanded", String(open));
+  if (open) {
+    if (!$("trk-cv").value) $("trk-cv").value = localStorage.getItem(CV_KEY) || "";
+    $("trk-jd").focus();
+  }
+};
+$("trk-sample").onclick = async () => {
+  const data = await api("/samples");
+  $("trk-jd").value = data.job_description;
+  $("trk-cv").value = data.base_cv;
+};
+async function saveNew(tailor) {
+  $("trk-error").classList.add("hidden");
+  const body = {
+    jd_text: $("trk-jd").value,
+    company: $("trk-company").value.trim() || null,
+    role: $("trk-role").value.trim() || null,
+    job_url: $("trk-url").value.trim() || null,
+    follow_up: $("trk-follow").value || null,
+    base_cv: $("trk-cv").value.trim() || null,
+  };
+  const btn = tailor ? $("trk-save-tailor") : $("trk-save");
+  btn.disabled = true;
+  try {
+    const created = await api("/api/applications", jsonOpts("POST", body));
+    if (body.base_cv) localStorage.setItem(CV_KEY, body.base_cv);
+    if (tailor) await api("/api/applications/" + created.id + "/tailor", jsonOpts("POST", {}));
+    ["trk-jd", "trk-company", "trk-role", "trk-url", "trk-follow"].forEach((id) => { $(id).value = ""; });
+    $("trk-new").classList.add("hidden");
+    $("trk-new-toggle").setAttribute("aria-expanded", "false");
+    await loadTracker();
+    await openDetail(created.id);
+  } catch (err) {
+    showError($("trk-error"), err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+$("trk-save").onclick = () => saveNew(false);
+$("trk-save-tailor").onclick = () => saveNew(true);
+
+function closeDetail() {
+  trkSelected = null; trkDetail = null;
+  $("trk-detail").classList.add("hidden");
+  document.querySelectorAll(".app-card.sel").forEach((el) => el.classList.remove("sel"));
+}
+
+async function openDetail(id, scroll = true) {
+  try {
+    trkDetail = await api("/api/applications/" + id);
+  } catch (err) { alert(err.message); return; }
+  trkSelected = id;
+  document.querySelectorAll(".app-card").forEach((el) => el.classList.toggle("sel", parseInt(el.dataset.id, 10) === id));
+  renderDetail();
+  $("trk-detail").classList.remove("hidden");
+  if (scroll) $("trk-detail").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderDetail() {
+  const a = trkDetail, t = a.tailored;
+  const safeUrl = a.job_url && /^https?:\/\//i.test(a.job_url) ? a.job_url : null;
+  const statusOpts = [a.status].concat(a.allowed_transitions)
+    .map((st) => '<option value="' + st + '"' + (st === a.status ? " selected" : "") + ">" + STATUS_LABEL[st] + (st === a.status ? " (current)" : "") + "</option>").join("");
+  let tailoredHtml;
+  if (t) {
+    const c = t.coverage;
+    const PROVCLS = { verbatim: "verb", rephrased: "reph", reframed: "refr" };
+    const lines = t.tailored_units.map((u) => {
+      const [cls, label] = PROV[u.provenance] || PROV.verbatim;
+      return '<div class="tline ' + (PROVCLS[u.provenance] || "verb") + '">' + esc(u.text) + ' <span class="pill ' + cls + '">' + label + "</span></div>";
+    }).join("");
+    tailoredHtml =
+      '<label class="field-label">Requirement coverage</label>' +
+      '<div class="strip">' +
+        '<div class="stat"><strong>' + c.hard_covered + " / " + c.hard_total + "</strong>hard covered</div>" +
+        '<div class="stat"><strong>' + c.preferred_covered + " / " + c.preferred_total + "</strong>preferred covered</div>" +
+        '<div class="stat"><strong>' + t.gaps.length + "</strong>honest gaps</div>" +
+        '<div class="stat"><strong>' + t.blocked.length + "</strong>lines blocked</div>" +
+      "</div>" +
+      '<div class="table-scroll"><table><thead><tr><th style="width:44%">Requirement</th><th>Type</th><th>Status</th><th>Covered / missing</th><th>Evidence</th></tr></thead><tbody>' +
+      c.rows.map((row) => covRowHtml(row, false)).join("") + "</tbody></table></div>" +
+      (t.gaps.length ? '<label class="field-label">Gaps - reported, never inserted</label>' + t.gaps.map((g) => '<span class="chip gap">' + esc(g) + "</span>").join("") : "") +
+      '<label class="field-label" style="margin-top:20px">Tailored CV (' + t.page_budget + "-page budget)</label>" + lines;
+  } else {
+    tailoredHtml = '<p class="hint">Not tailored yet. Add your base CV and click <strong>Tailor for this job</strong> to get the coverage matrix, a tailored CV, and a match score.</p>';
+  }
+  $("trk-detail").innerHTML =
+    '<div class="detail-head"><div><h2>' + esc(a.company) + " - " + esc(a.role) + "</h2>" +
+      '<p class="sub" style="margin-bottom:0">' + statusPill(a.status) + " " + scorePill(a.match_score) +
+      ' <span class="hint">Added ' + fmtDate(a.created_at.slice(0, 10)) + ", updated " + fmtDate(a.updated_at.slice(0, 10)) + "</span>" +
+      (safeUrl ? ' · <a href="' + escAttr(safeUrl) + '" target="_blank" rel="noopener noreferrer">Job posting</a>' : "") + "</p></div>" +
+      '<button class="btn" id="d-close" aria-label="Close details">Close</button></div>' +
+    '<div class="trk-grid2">' +
+      '<div><label class="field-label" for="d-company">Company</label><input class="field" id="d-company" value="' + escAttr(a.company) + '"></div>' +
+      '<div><label class="field-label" for="d-role">Role</label><input class="field" id="d-role" value="' + escAttr(a.role) + '"></div>' +
+      '<div><label class="field-label" for="d-status">Status</label><select class="field" id="d-status">' + statusOpts + "</select></div>" +
+      '<div><label class="field-label" for="d-follow">Follow-up date</label><input class="field" type="date" id="d-follow" value="' + escAttr(a.follow_up || "") + '"></div>' +
+    "</div>" +
+    '<label class="field-label" for="d-url">Job URL</label><input class="field" id="d-url" type="url" value="' + escAttr(a.job_url || "") + '" placeholder="https://">' +
+    '<label class="field-label" for="d-notes">Notes</label><textarea id="d-notes" style="min-height:90px" placeholder="Recruiter name, interview prep, salary range...">' + esc(a.notes) + "</textarea>" +
+    '<div class="row" style="margin-top:12px"><button class="btn primary" id="d-save">Save changes</button><button class="btn" id="d-delete">Delete</button></div>' +
+    '<div id="d-msg"></div>' +
+    "<details><summary>Job description</summary><div class=\"jd-text\">" + esc(a.jd_text) + "</div></details>" +
+    "<details" + (a.base_cv ? "" : " open") + '><summary>Base CV used for tailoring</summary><label class="sr-only" for="d-cv">Base CV</label><textarea id="d-cv" placeholder="Paste your base CV as plain text.">' + esc(a.base_cv || localStorage.getItem(CV_KEY) || "") + "</textarea></details>" +
+    '<div class="row" style="margin-top:12px">' +
+      '<label class="sr-only" for="d-budget">Page budget</label><select class="field" id="d-budget" style="width:auto"><option value="1"' + (a.page_budget === 1 ? " selected" : "") + '>1 page</option><option value="2"' + (a.page_budget === 2 ? " selected" : "") + ">2 pages</option></select>" +
+      '<button class="btn primary" id="d-tailor">' + (t ? "Re-tailor" : "Tailor for this job") + "</button>" +
+      '<button class="btn" id="d-docx"' + (t ? "" : " disabled") + ">Download DOCX</button>" +
+      '<button class="btn" id="d-pdf"' + (t ? "" : " disabled") + ">Download PDF</button>" +
+    "</div>" +
+    '<div style="margin-top:18px">' + tailoredHtml + "</div>";
+
+  $("d-close").onclick = closeDetail;
+  $("d-save").onclick = saveDetail;
+  $("d-delete").onclick = async () => {
+    if (!confirm("Delete this application? This cannot be undone.")) return;
+    await api("/api/applications/" + a.id, { method: "DELETE" });
+    closeDetail();
+    loadTracker();
+  };
+  $("d-tailor").onclick = async () => {
+    const btn = $("d-tailor");
+    btn.disabled = true; btn.textContent = "Tailoring...";
+    try {
+      const cv = $("d-cv").value.trim();
+      trkDetail = await api("/api/applications/" + a.id + "/tailor",
+        jsonOpts("POST", { base_cv: cv || null, page_budget: parseInt($("d-budget").value, 10) }));
+      if (cv) localStorage.setItem(CV_KEY, cv);
+      renderDetail();
+      loadTracker();
+    } catch (err) {
+      detailMsg(err.message, true);
+      btn.disabled = false; btn.textContent = t ? "Re-tailor" : "Tailor for this job";
+    }
+  };
+  $("d-docx").onclick = () => exportApp(a, "docx");
+  $("d-pdf").onclick = () => exportApp(a, "pdf");
+}
+
+function detailMsg(msg, isErr) {
+  $("d-msg").innerHTML = '<div class="' + (isErr ? "err" : "okline") + '" role="status">' + esc(msg) + "</div>";
+}
+
+async function saveDetail() {
+  const a = trkDetail;
+  const body = {
+    company: $("d-company").value.trim(),
+    role: $("d-role").value.trim(),
+    job_url: $("d-url").value.trim() || null,
+    follow_up: $("d-follow").value || null,
+    notes: $("d-notes").value,
+  };
+  const cv = $("d-cv").value.trim();
+  if (cv && cv !== (a.base_cv || "")) body.base_cv = cv;
+  if ($("d-status").value !== a.status) body.status = $("d-status").value;
+  try {
+    trkDetail = await api("/api/applications/" + a.id, jsonOpts("PATCH", body));
+    renderDetail();
+    detailMsg("Saved.", false);
+    loadTracker();
+  } catch (err) {
+    detailMsg(err.message, true);
+  }
+}
+
+function exportApp(a, kind) {
+  const link = document.createElement("a");
+  link.href = "/api/applications/" + a.id + "/export/" + kind;
+  link.download = "";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+if (location.hash === "#tracker") switchTab("tracker");
 </script>
 </body>
 </html>
