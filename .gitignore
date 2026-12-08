@@ -8,3 +8,5 @@ build/
 *.pdf
 *.docx
 output/
+.ruff_cache/
+*.egg-info/

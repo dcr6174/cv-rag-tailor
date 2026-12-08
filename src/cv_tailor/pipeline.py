@@ -21,7 +21,6 @@ from .models import (
 from .parseability import check_parseability
 from .requirements import parse_requirements
 from .retrieval import score_evidence
-from .text import find_skills
 from .verify import provenance, run_gate
 
 LINES_PER_PAGE = 48

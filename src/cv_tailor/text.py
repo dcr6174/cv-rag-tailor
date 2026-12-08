@@ -1,7 +1,7 @@
 import re
 from collections import Counter
 
-STOP = {"and","the","with","for","that","from","this","you","your","our","are","will","have","has","into","using","job","role","work","years","year","skills","required","preferred","need","own","skilled","quality","a","an","to","of","in","on","is","be","as","or","we","at","it","by","who","what","their","they","them","team","teams","ability","strong","experience","experienced","including","such","etc","plus","must","should","can","all","any","each","other","more","most","new","over","under","per","via","within","across","about","also","etc"}
+STOP = {"and","the","with","for","that","from","this","you","your","our","are","will","have","has","into","using","job","role","work","years","year","skills","required","preferred","need","own","skilled","quality","a","an","to","of","in","on","is","be","as","or","we","at","it","by","who","what","their","they","them","team","teams","ability","strong","experience","experienced","including","such","etc","plus","must","should","can","all","any","each","other","more","most","new","over","under","per","via","within","across","about","also"}
 TOKEN = re.compile(r"[a-zA-Z][a-zA-Z0-9+#./-]{1,}")
 
 ALIASES = {"quality assurance":"qa", "continuous integration":"ci", "continuous delivery":"cd", "application programming interface":"api"}
@@ -62,12 +62,11 @@ def find_skills(text: str) -> list[str]:
         # Tolerate a simple plural on skills longer than two letters.
         stem = re.escape(skill) + ("s?" if len(skill) > 2 and skill[-1].isalpha() else "")
         pattern = r"(?<![a-z0-9+#/])" + stem + r"(?![a-z0-9])"
-        if re.search(pattern, norm) and skill not in found:
-            # Avoid double counting skills contained in longer matches
-            if not any(
-                skill != other
-                and re.search(r"(^|[/ ])" + re.escape(skill) + r"($|[/ ])", other)
-                for other in found
-            ):
-                found.append(skill)
+        # Avoid double counting skills contained in longer matches
+        contained = any(
+            skill != other and re.search(r"(^|[/ ])" + re.escape(skill) + r"($|[/ ])", other)
+            for other in found
+        )
+        if skill not in found and not contained and re.search(pattern, norm):
+            found.append(skill)
     return sorted(found)
