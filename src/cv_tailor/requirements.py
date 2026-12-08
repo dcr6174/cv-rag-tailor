@@ -20,6 +20,15 @@ YEARS = re.compile(
 _SPLIT = re.compile(r"(?<=[.!?])\s+|\n+")
 
 
+def _is_heading(text: str) -> bool:
+    """Headlines and section labels ("Acme | Senior Engineer", "Requirements:") are not requirements."""
+    if "|" in text or text.endswith(":"):
+        return True
+    words = re.findall(r"[A-Za-z][A-Za-z'&-]*", text)
+    small = {"a", "an", "and", "of", "for", "the", "to", "in", "at", "with", "&"}
+    return 0 < len(words) <= 6 and all(w[0].isupper() or w.lower() in small for w in words)
+
+
 def parse_requirements(jd: str) -> list[Requirement]:
     """One requirement per JD sentence or bullet, classified hard/preferred."""
     requirements: list[Requirement] = []
@@ -29,7 +38,7 @@ def parse_requirements(jd: str) -> list[Requirement]:
         if len(text) < 4:
             continue
         skills = find_skills(text)
-        if not skills and len(tokens(text)) < 2:
+        if not skills and (len(tokens(text)) < 2 or _is_heading(text)):
             continue
         counter += 1
         min_years = None
