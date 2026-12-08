@@ -135,3 +135,20 @@ def test_rank_orders_best_fit_first():
 def test_rank_reports_gaps():
     ranked = rank_jobs(CV, ["We need a Kubernetes expert."])
     assert "kubernetes" in ranked[0].top_gaps
+
+
+def test_headlines_and_section_labels_are_not_requirements():
+    from cv_tailor.requirements import parse_requirements
+
+    jd = (
+        "Larkspur Labs | Senior Test Engineer\n"
+        "Senior Test Engineer\n"
+        "Requirements:\n"
+        "We need a senior test engineer skilled in Python and Selenium.\n"
+        "Must be eligible to work in the UK.\n"
+    )
+    texts = [r.text for r in parse_requirements(jd)]
+    assert texts == [
+        "We need a senior test engineer skilled in Python and Selenium.",
+        "Must be eligible to work in the UK.",
+    ]
