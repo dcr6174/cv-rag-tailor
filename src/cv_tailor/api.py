@@ -16,8 +16,11 @@ from .exports import build_docx, build_pdf
 from .extract import ExtractionError, UnsupportedFileError, extract_text
 from .models import RankRequest, RankResponse, TailorRequest, TailorResponse
 from .pipeline import rank_jobs, tailor_cv
+from .tracker_api import router as tracker_router
 
 app = FastAPI(title="Grounded CV RAG Tailor", version="0.3.0")
+
+app.include_router(tracker_router)
 
 INDEX_HTML = Path(__file__).with_name("static") / "index.html"
 
