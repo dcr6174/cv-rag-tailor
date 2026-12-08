@@ -6,6 +6,7 @@ Tailor your CV to a job description with **proof, not promises**. Every changed 
 ![Requirement coverage matrix](docs/screenshot-results.png)
 ![Click a line, see its evidence](docs/screenshot-proof.png)
 ![Job application tracker](docs/screenshot-tracker.png)
+![On a phone](docs/screenshot-mobile.png)
 
 ## What it does
 
