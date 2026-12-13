@@ -295,3 +295,13 @@ def test_home_page_has_tracker_view(client) -> None:
     body = client.get("/").text
     for needle in ("Tracker", "tracker-board", "Export CSV", "Follow-up"):
         assert needle in body
+
+
+def test_csv_protects_leading_whitespace_without_changing_stored_fields(repo) -> None:
+    original = "  =1+1"
+    app = _make(repo, company=original, role="\n+2", notes="  ordinary note")
+    row = next(csv.DictReader(io.StringIO(repo.export_csv())))
+    assert row["company"] == "'" + original
+    assert row["role"] == "'\n+2"
+    assert row["notes"] == "  ordinary note"
+    assert repo.get(app.id).company == original

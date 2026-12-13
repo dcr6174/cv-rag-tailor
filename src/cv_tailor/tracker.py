@@ -267,6 +267,9 @@ class ApplicationRepository:
 
 def _csv_safe(value: Any) -> Any:
     """Neutralise spreadsheet formula injection in user-supplied text."""
-    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+    # Some spreadsheet importers trim whitespace before interpreting formulas.
+    if isinstance(value, str) and (
+        value.startswith(("\t", "\r", "\n")) or value.lstrip().startswith(("=", "+", "-", "@"))
+    ):
         return "'" + value
     return "" if value is None else value

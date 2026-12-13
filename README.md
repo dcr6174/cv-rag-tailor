@@ -1,6 +1,6 @@
 # Grounded CV RAG Tailor
 
-Tailor your CV to a job description with **proof, not promises**. Every changed line links to the exact base-CV evidence it is allowed to exist because of. Anything the evidence cannot back is reported as a gap or blocked outright - never invented.
+Compare a CV with a job description, inspect the evidence for each suggestion and download a DOCX or PDF. After [setup](#setup), choose **Load the sample job + CV → Tailor my CV**. Click a suggested line to see the original evidence. Review the gaps before exporting.
 
 ![Start screen](docs/screenshot-home.png)
 ![Requirement coverage matrix](docs/screenshot-results.png)
@@ -84,6 +84,8 @@ The sample pair covers 1 of 2 hard requirements fully, reports Playwright, CI/CD
 Open the **Batch rank JDs** tab, paste your base CV and several job descriptions separated by a line containing only `---`, and click **Rank these jobs**. You get a sorted table: weighted coverage, hard/preferred requirement counts, and top gaps for each role.
 
 ## Tracker
+
+CSV export prefixes formula-like text with an apostrophe, even after leading spaces. This affects the exported cells only. Your saved application keeps the original text.
 
 The **Tracker** tab (or http://127.0.0.1:8000/#tracker) is a small job-hunt board built on the same pipeline.
 
