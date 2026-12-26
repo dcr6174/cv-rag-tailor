@@ -14,8 +14,8 @@ from cv_tailor.verify import (
     run_gate,
 )
 
-CV = """CHANDRA QA ENGINEER
-chandra@example.com +91 98765 43210
+CV = """QA AUTOMATION ENGINEER
+qa.automation@example.com +91 98765 43210
 
 SUMMARY
 QA engineer experienced in API testing and test automation.
@@ -152,3 +152,18 @@ def test_headlines_and_section_labels_are_not_requirements():
         "We need a senior test engineer skilled in Python and Selenium.",
         "Must be eligible to work in the UK.",
     ]
+
+
+def test_requirement_without_a_named_skill_is_matched_on_its_words():
+    result = tailor_cv(CV, "Keep web applications fast.")
+    row = result.coverage.rows[0]
+    assert row.status == "partial"
+    assert "matched on its own words" in row.note
+    assert any("web applications" in text for text in (u.text for u in result.evidence if u.id in row.evidence_ids))
+
+
+def test_requirement_with_no_matching_line_is_reported_not_found():
+    result = tailor_cv(CV, "Must be eligible to work in the UK.")
+    row = result.coverage.rows[0]
+    assert row.status == "missing"
+    assert "Read it yourself" in row.note

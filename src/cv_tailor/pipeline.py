@@ -21,6 +21,7 @@ from .models import (
 from .parseability import check_parseability
 from .requirements import parse_requirements
 from .retrieval import score_evidence
+from .text import tokens
 from .verify import provenance, run_gate
 
 LINES_PER_PAGE = 48
@@ -29,6 +30,39 @@ WRAP = 95
 
 def _line_cost(text: str) -> int:
     return max(1, len(text) // WRAP + 1)
+
+
+GENERIC_ROLE_WORDS = {
+    "engineer", "engineers", "developer", "developers", "manager", "managers",
+    "specialist", "professional", "consultant", "analyst",
+}
+
+
+def _content_words(text: str) -> set[str]:
+    """Requirement words that can carry evidence, minus generic job titles."""
+    return set(tokens(text)) - GENERIC_ROLE_WORDS
+
+
+def _document_frequency(units) -> dict[str, int]:
+    """How many evidence lines use each word, so a rare match outranks a common one."""
+    counts: dict[str, int] = {}
+    for unit in units:
+        for word in set(tokens(unit.text)):
+            counts[word] = counts.get(word, 0) + 1
+    return counts
+
+
+def _word_weight(requirement_text: str, unit_text: str, doc_freq: dict[str, int]) -> float:
+    shared = _content_words(requirement_text) & set(tokens(unit_text))
+    return sum(1.0 / max(doc_freq.get(word, 1), 1) for word in shared)
+
+
+def _word_overlap(requirement_text: str, unit_text: str) -> float:
+    """Share of a requirement's own content words that appear in one line."""
+    wanted = _content_words(requirement_text)
+    if not wanted:
+        return 0.0
+    return len(wanted & set(tokens(unit_text))) / len(wanted)
 
 
 def build_coverage(requirements, scored_units) -> CoverageMatrix:
@@ -40,13 +74,36 @@ def build_coverage(requirements, scored_units) -> CoverageMatrix:
             if set(req.skills) & set(unit.skills)
         ]
         covered_skills = set().union(*(set(u.skills) & set(req.skills) for u in hits)) if hits else set()
-        if req.skills and covered_skills >= set(req.skills):
+        note = ""
+        if not req.skills:
+            # A requirement that names nothing in the skill list ("must be
+            # eligible to work in the UK") still has to be shown. Match it on
+            # its own words, and say so, instead of calling it missing.
+            body_units = [unit for unit in scored_units if unit.section != "header"]
+            doc_freq = _document_frequency(body_units)
+            ratios = [(unit, _word_overlap(req.text, unit.text)) for unit in body_units]
+            best = max((ratio for _, ratio in ratios), default=0.0)
+            enough_words = len(_content_words(req.text)) >= 2
+            hits = sorted(
+                (unit for unit, ratio in ratios if ratio >= 0.25),
+                key=lambda unit: -_word_weight(req.text, unit.text, doc_freq),
+            )
+            status = (
+                "covered" if best >= 0.6 and enough_words
+                else "partial" if best >= 0.25
+                else "missing"
+            )
+            note = (
+                "This requirement names nothing in the local skill list, so it is matched on its own words."
+                if status != "missing"
+                else "This requirement names nothing in the local skill list. Read it yourself: it may still be a knockout filter."
+            )
+        elif covered_skills >= set(req.skills):
             status = "covered"
-        elif covered_skills or (not req.skills and hits):
+        elif covered_skills:
             status = "partial"
         else:
             status = "missing"
-        note = ""
         if req.min_years and status != "missing":
             note = f"JD asks for {req.min_years}+ years; confirm your timeline supports it."
         missing_skills = sorted(set(req.skills) - covered_skills)

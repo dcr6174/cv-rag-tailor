@@ -30,7 +30,7 @@ def test_tailor_endpoint_returns_v03_shape() -> None:
     res = client.post("/tailor", json={"job_description": JD, "base_cv": CV, "page_budget": 1})
     assert res.status_code == 200
     body = res.json()
-    assert body["tailored_cv"].startswith("CHANDRA") or "TARGETED SUMMARY" in body["tailored_cv"]
+    assert body["tailored_cv"].startswith("QA AUTOMATION ENGINEER") or "TARGETED SUMMARY" in body["tailored_cv"]
     assert "score" not in str(body.keys()).lower()
     cov = body["coverage"]
     assert cov["hard_total"] >= 1
@@ -142,4 +142,4 @@ def test_health() -> None:
 
 def test_samples() -> None:
     body = client.get("/samples").json()
-    assert "CHANDRA" in body["base_cv"] and len(body["job_description"]) > 20
+    assert "QA AUTOMATION ENGINEER" in body["base_cv"] and len(body["job_description"]) > 20
