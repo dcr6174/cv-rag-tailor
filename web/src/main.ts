@@ -35,6 +35,7 @@ const sampleButton = $("#load-sample") as HTMLButtonElement;
 const runButton = $("#run") as HTMLButtonElement;
 const status = $("#status") as HTMLParagraphElement;
 const results = $("#results") as HTMLElement;
+const ready = $("#ready") as HTMLParagraphElement;
 
 let cv: CvInput | null = null;
 let current: Analysis | null = null;
@@ -76,6 +77,20 @@ function updateJdCount(): void {
   jdCount.textContent = `${words} word${words === 1 ? "" : "s"}`;
 }
 
+/** The one action stays disabled until both inputs are in, and says what is missing. */
+function updateRunState(): void {
+  const hasCv = cv !== null;
+  const hasJd = jd.value.trim().length > 0;
+  runButton.disabled = busy || !hasCv || !hasJd;
+  const done = hasCv && hasJd;
+  ready.textContent = !hasCv
+    ? "Add your CV to start."
+    : !hasJd
+      ? "Now paste the job description."
+      : "Both are in. Nothing leaves this tab.";
+  ready.classList.toggle("ok", done);
+}
+
 function showCvChip(label: string, meta: string, text: string): void {
   cvName.textContent = label;
   cvMeta.textContent = meta;
@@ -91,6 +106,7 @@ function setBusy(value: boolean, label = "Checking your CV"): void {
   runButton.disabled = value;
   runButton.classList.toggle("busy", value);
   runButton.querySelector(".btn-label")!.textContent = value ? label : "Check my CV";
+  if (!value) updateRunState();
 }
 
 async function acceptFile(file: File): Promise<void> {
@@ -115,6 +131,7 @@ async function acceptFile(file: File): Promise<void> {
     ];
     showCvChip(file.name, parts.join(" · "), extracted.text);
     status.textContent = `${file.name} is ready. ${parts.join(", ")}.`;
+    updateRunState();
   } catch (error) {
     cv = null;
     cvChip.hidden = true;
@@ -122,6 +139,7 @@ async function acceptFile(file: File): Promise<void> {
     drop.hidden = false;
     status.hidden = true;
     showError(cvError, error instanceof ExtractError ? error.message : "That file could not be read.");
+    updateRunState();
   }
 }
 
@@ -141,6 +159,7 @@ function loadSample(): void {
   updateJdCount();
   status.hidden = false;
   status.textContent = "Sample loaded. Press Check my CV.";
+  updateRunState();
   runButton.focus();
 }
 
@@ -196,32 +215,30 @@ function renderVerdict(analysis: Analysis): void {
   clear(box);
   const { coverage, stats } = analysis.result;
 
-  box.append(el("p", "kicker", "Requirement coverage"));
+  box.append(el("p", "kicker", "The result"));
   const line = el("p", "verdict-line");
   if (coverage.hardTotal > 0) {
     line.append(document.createTextNode("Your CV covers "));
     line.append(el("b", undefined, String(coverage.hardCovered)));
     line.append(document.createTextNode(" of "));
     line.append(el("b", undefined, String(coverage.hardTotal)));
-    line.append(document.createTextNode(" hard requirements, and partly covers "));
-    line.append(el("b", undefined, String(coverage.hardPartial)));
-    line.append(document.createTextNode("."));
+    line.append(document.createTextNode(" hard requirements."));
   } else {
     line.append(document.createTextNode("This posting states no hard requirements, so every line below is marked preferred."));
   }
   box.append(line);
 
-  const counts = el("div", "counts");
-  const addCount = (kind: string, value: number, label: string) => {
-    const chip = el("span", `count ${kind}`);
-    chip.append(el("b", undefined, String(value)));
-    chip.append(document.createTextNode(label));
-    counts.append(chip);
+  const statsRow = el("div", "stats");
+  const addStat = (kind: string, value: number, label: string) => {
+    const cell = el("div", `stat ${kind}`);
+    cell.append(el("b", undefined, String(value)));
+    cell.append(el("span", undefined, label));
+    statsRow.append(cell);
   };
-  addCount("covered", coverage.covered, "covered");
-  addCount("partial", coverage.partial, "partly covered");
-  addCount("missing", coverage.missing, "not found");
-  box.append(counts);
+  addStat("covered", coverage.covered, "covered");
+  addStat("partial", coverage.partial, "partly covered");
+  addStat("missing", coverage.missing, "not in your CV");
+  box.append(statsRow);
 
   box.append(
     el(
@@ -282,7 +299,7 @@ function renderRow(row: CoverageRow): HTMLElement {
 function renderCoverage(analysis: Analysis): void {
   const box = $("#coverage");
   clear(box);
-  box.append(el("h2", undefined, "Requirement coverage"));
+  box.append(el("h2", undefined, "Requirement by requirement"));
   box.id = "coverage";
   const heading = box.querySelector("h2")!;
   heading.id = "coverage-title";
@@ -552,6 +569,7 @@ drop.addEventListener("drop", (event) => {
 jd.addEventListener("input", () => {
   updateJdCount();
   showError(jdError, null);
+  updateRunState();
 });
 sampleButton.addEventListener("click", loadSample);
 runButton.addEventListener("click", () => void run());
@@ -563,6 +581,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 updateJdCount();
+updateRunState();
 
 // A shareable one-click demo: /#sample loads the made-up pair and runs it.
 if (window.location.hash === "#sample") {
