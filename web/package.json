@@ -1,0 +1,35 @@
+{
+  "name": "cv-rag-tailor-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser build of the grounded CV tailor: requirement coverage and provenance on every line, running entirely in the page.",
+  "author": "Chandrashekhar Reddy",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "docx": "^9.5.1",
+    "jszip": "^3.10.2",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "jsdom": "^31.3.0",
+    "puppeteer-core": "^26.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "homepage": "https://dcr6174.github.io/cv-rag-tailor/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dcr6174/cv-rag-tailor.git",
+    "directory": "web"
+  }
+}

@@ -10,3 +10,5 @@ build/
 output/
 .ruff_cache/
 *.egg-info/
+web/node_modules/
+web/dist/

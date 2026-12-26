@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>Grounded CV Tailor: requirement coverage in your browser</title>
+<meta name="description" content="Drop a CV, paste a job description, and see which requirements your CV actually covers, with the line that covers each one. Runs entirely in your browser: no upload, no account, no score.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237a5c3e'/%3E%3Cpath d='M9 9h11l4 4v10H9z' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M13 16h7M13 19.5h5' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+<a class="skip" href="#workspace">Skip to the tool</a>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h4"/></svg>
+    </span>
+    <span>Grounded CV Tailor</span>
+  </div>
+  <p class="local">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    Runs in this tab. Nothing is uploaded.
+  </p>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>What the job asks for, and what your CV actually answers.</h1>
+    <p class="lede">
+      Drop your CV and paste the job description. You get every requirement, the line in your CV that
+      covers it, and the gaps said plainly. No score, no percentage, no invented experience.
+    </p>
+  </section>
+
+  <section id="workspace" class="workspace" aria-label="Your CV and the job description">
+    <div class="panel">
+      <div class="panel-head">
+        <h2><span class="step">1</span> Your CV</h2>
+        <span class="tag">PDF · DOCX · TXT · MD</span>
+      </div>
+
+      <div id="drop" class="drop" role="button" tabindex="0" aria-describedby="drop-hint">
+        <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <p class="drop-title">Drop your CV here</p>
+        <p class="drop-sub">or <span class="link">choose a file</span> · up to 5 MB · read in this tab</p>
+        <input id="file" type="file" accept=".pdf,.docx,.txt,.md" hidden>
+      </div>
+
+      <div id="cv-chip" class="chip-file" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>
+        <span id="cv-name" class="chip-name"></span>
+        <span id="cv-meta" class="chip-meta"></span>
+        <button id="cv-replace" type="button" class="ghost small">Replace</button>
+      </div>
+
+      <pre id="cv-preview" class="cv-preview" hidden></pre>
+
+      <p id="drop-hint" class="hint">A PDF with a real text layer works best. A scanned image has no text to read, and the tool will tell you so.</p>
+      <p id="cv-error" class="error" role="alert" hidden></p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2><span class="step">2</span> The job description</h2>
+        <span id="jd-count" class="tag">0 words</span>
+      </div>
+      <label class="sr-only" for="jd">Job description</label>
+      <textarea id="jd" spellcheck="false" placeholder="Paste the whole posting here. Requirements, responsibilities, the “nice to have” list."></textarea>
+      <div class="panel-foot">
+        <button id="load-sample" type="button" class="ghost">Load the sample job and CV</button>
+        <span class="fine">The sample is made up. No real person or company.</span>
+      </div>
+      <p id="jd-error" class="error" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <section class="runbar">
+    <fieldset class="budget">
+      <legend class="sr-only">Page budget</legend>
+      <label class="seg"><input type="radio" name="budget" value="1" checked><span>1 page</span></label>
+      <label class="seg"><input type="radio" name="budget" value="2"><span>2 pages</span></label>
+    </fieldset>
+    <button id="run" type="button" class="primary">
+      <span class="btn-label">Check my CV</span>
+      <span class="spinner" aria-hidden="true"></span>
+    </button>
+    <p class="fine run-note">Counts of requirements, each with its evidence. Never a single match percentage.</p>
+  </section>
+
+  <p id="status" class="status" role="status" aria-live="polite" hidden></p>
+
+  <section id="results" class="results" hidden aria-live="polite">
+    <div id="verdict" class="verdict"></div>
+
+    <div class="columns">
+      <section id="coverage" class="card" aria-labelledby="coverage-title"></section>
+      <div class="side">
+        <section id="gaps" class="card" aria-labelledby="gaps-title"></section>
+        <section id="parse" class="card" aria-labelledby="parse-title"></section>
+      </div>
+    </div>
+
+    <section id="draft" class="card" aria-labelledby="draft-title"></section>
+
+    <section id="limits" class="card limits"></section>
+  </section>
+
+  <section id="how" class="how">
+    <h2>How it decides</h2>
+    <ol>
+      <li><strong>Your CV becomes evidence.</strong> Each line is a record with its section, skills, dates and numbers, and keeps the line number it came from.</li>
+      <li><strong>The job becomes requirements.</strong> Sentences and bullets are split, hard and preferred are separated, and stated years are read per requirement.</li>
+      <li><strong>Each requirement is matched to lines.</strong> A requirement is covered only when a line in your CV carries its skills. The line is quoted, so you can check it.</li>
+      <li><strong>Nothing is added.</strong> The draft only reorders and selects your own lines. A gate removes any line with a number or a name that is not in your CV.</li>
+    </ol>
+    <p class="fine">
+      The same rules run in the <a href="https://github.com/dcr6174/cv-rag-tailor">local Python app</a>, which adds
+      DOCX and PDF export, a page budget, batch ranking of several jobs, and an application tracker.
+    </p>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Built by <a href="https://github.com/dcr6174">Chandrashekhar Reddy</a>. MIT licensed. Source on <a href="https://github.com/dcr6174/cv-rag-tailor">GitHub</a>.</p>
+  <p class="fine">No account, no analytics, no network requests while you use it. Your file is read in this tab and dropped when you close it.</p>
+</footer>
+
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

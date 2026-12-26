@@ -1,129 +1,170 @@
 # Grounded CV RAG Tailor
 
-Compare a CV with a job description, inspect the evidence for each suggestion and download a DOCX or PDF. After [setup](#setup), choose **Load the sample job + CV → Tailor my CV**. Click a suggested line to see the original evidence. Review the gaps before exporting.
+Compare a CV with a job description and see the evidence behind every line: which requirements your CV actually covers, the exact line that covers each one, and the gaps said plainly. No match percentage, no invented experience.
 
-![Start screen](docs/screenshot-home.png)
-![Requirement coverage matrix](docs/screenshot-results.png)
-![Click a line, see its evidence](docs/screenshot-proof.png)
-![Job application tracker](docs/screenshot-tracker.png)
-![On a phone](docs/screenshot-mobile.png)
+There are two builds of the same idea, and the rules are the same in both:
 
-## What it does
+- **Browser build** at **https://dcr6174.github.io/cv-rag-tailor/** runs entirely in the page. No install, no upload, no account. This is the one to use.
+- **Local Python app** adds DOCX and PDF export, batch ranking of several job descriptions, a page budget, and an application tracker that lives in a local SQLite file.
 
-- **Requirement-coverage matrix, not a fake ATS score.** Real applicant tracking systems run keyword searches and knockout filters; they do not hand candidates a percentage. The app parses the job description into hard and preferred requirements (including years-per-skill) and shows coverage per requirement, with evidence links.
-- **ATS parseability check.** Flags tables, multi-column layouts, non-standard section names, missing contact details, unparseable dates, and over-length CVs - the things that actually break parsers.
-- **A verification gate, not a prompt.** After generation, every line must pass three deterministic checks or it is blocked and removed:
-  1. **Number allowlist** - any number not present in your base CV is blocked.
-  2. **Entity allowlist** - any tool, certification, employer, or title not present in your base CV is blocked.
-  3. **Entailment** - every generated sentence must be entailed by the evidence it cites.
-- **Provenance labels.** Every tailored line is labeled **verbatim** (copied exactly), **rephrased** (same words, reordered), or **reframed** (a new framing of cited evidence). Click any line to see its source evidence, connected visually.
-- **Structured evidence records.** Your CV is parsed into records with role, employer, date range, skills, quantified outcomes, and action-verb class - structure is what makes the guards enforceable.
-- **Page budget.** Choose a 1-page or 2-page CV; the strongest evidence is selected to fit, and omissions are logged.
-- **Batch JD ranking.** Paste several job descriptions and see which roles your CV already fits best, ranked by hard-requirement coverage.
-- **Private by design.** Everything runs locally. Uploaded files (.txt, .md, .pdf, .docx) are processed in memory and never written to disk or sent anywhere. The optional tracker saves only what you add to it, in a local SQLite file.
-- **Export** the reviewed result as DOCX or PDF, with the coverage report attached.
-- **Job application tracker.** Keep every application in a local SQLite file, tailor each one against its stored JD, and move it through saved, applied, interview, offer, rejected, or withdrawn.
+![The browser build on a desktop](docs/screenshot-web-desktop.png)
+![The browser build on a phone](docs/screenshot-web-mobile.png)
 
-## Prerequisites
+## Use it in the browser
 
-- Python 3.10 or newer
-- Windows, macOS, or Linux
+1. Open **https://dcr6174.github.io/cv-rag-tailor/**.
+2. Drop your CV (PDF, DOCX, TXT or MD, up to 5 MB) and paste the job description.
+3. Press **Check my CV**.
 
-Check your Python:
+The file is read in that tab with `pdf.js` or `JSZip`. Nothing is uploaded: the page's Content-Security-Policy sets `connect-src 'none'`, so the browser blocks any network request the page could try to make.
 
-```powershell
-python --version
+Prefer to see it working first? Open **https://dcr6174.github.io/cv-rag-tailor/#sample** and the made-up sample pair is loaded and checked for you.
+
+### What you get
+
+- **A requirement coverage matrix.** The posting is split into hard and preferred requirements. Each one shows the line in your CV that answers it, quoted with its line number, or says plainly that no line mentions it.
+- **Missing keywords, grouped by what they are.** Languages, frameworks, data, cloud, tools, practices, domain knowledge, working with people, and credentials. Each gap keeps the requirement that asked for it.
+- **Parseability checks from the real file.** For a PDF the page reads the text geometry: two text columns, tables and ruling lines, images, rotated text, repeated page headers, unmapped glyphs. For a DOCX it reads the package: tables, text boxes, section columns, headers and footers, images. Plain text files get the character-level checks.
+- **A tailored draft with provenance on every line.** Each line is labelled `verbatim` (copied exactly), `rephrased` (same words, reordered) or `reframed` (a new summary sentence built from cited lines). Open a line to see the CV line it came from.
+- **A verification gate after generation.** Any line carrying a number or a name that is not already in your CV is removed and listed, with the reason. The gate runs on the output, not in a prompt.
+- **Exports.** Copy the draft, copy the full report as Markdown, or download a DOCX built in the tab.
+
+### What it does not do
+
+- It does not score you. An applicant tracking system's ranking depends on the employer's own configuration and cannot be observed from your browser, so there is no percentage here.
+- It does not add skills, employers, dates or numbers. It only selects and reorders your own lines.
+- It does not rewrite your wording beyond moving a clause to the front of a bullet.
+- It matches words and their known short forms. A synonym outside the local list can appear as a gap. Check the quoted evidence before changing anything.
+- Batch ranking and the application tracker are in the local app only.
+
+## Try the sample and check the output
+
+The repository ships a made-up CV and a made-up posting in `samples/`. No real person or company is in them.
+
+Click **Load the sample job and CV**, then **Check my CV**. With the sample loaded, the browser build reports:
+
+```text
+Requirement coverage
+Your CV covers 1 of 2 hard requirements, and partly covers 1.
+1 covered   1 partly covered   0 not found
+
+Partly   We need a QA automation engineer skilled in Python, Selenium,
+         REST API testing, CI/CD, Playwright, and performance testing.
+         Python · Selenium · REST API · CI/CD        (covered)
+         Playwright · performance testing           (missing)
+         Line 8  Python, Selenium, REST API testing, Postman, CI/CD, Git, pytest
+         Line 12 Built Selenium and Python regression tests for web applications.
+
+Covered  The engineer will own regression quality.
+         Line 12 Built Selenium and Python regression tests for web applications.
+
+Missing keywords
+Frameworks and libraries   Playwright
+Practices and methods      performance testing
+
+Tailored draft
+QA AUTOMATION ENGINEER
+qa.automation@example.com · +91 90000 00000 · Hyderabad, India
+
+TARGETED SUMMARY
+QA engineer with four years of experience in API testing and test automation.
+Built Selenium and Python regression tests for web applications.
+
+EXPERIENCE
+QA Engineer at Northwind Systems, 2021 - Present
+Reduced regression time by 30%.
+Tested REST APIs with Postman and added tests to CI pipelines.
 ```
 
-If that fails on Windows, install Python from https://www.python.org/downloads/ and tick **Add python.exe to PATH** during setup.
+Playwright and performance testing are reported as gaps and never written into the draft. The DOCX download contains the same draft, followed by the coverage report.
 
-## Setup
+## Run the browser build locally
 
-**Windows (PowerShell):**
+You need Node.js 20 or newer. Check it with:
 
-```powershell
+```bash
+node --version
+```
+
+Then:
+
+```bash
 git clone https://github.com/dcr6174/cv-rag-tailor.git
-cd cv-rag-tailor
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn cv_tailor.api:app --app-dir src
+cd cv-rag-tailor/web
+npm install
+npm run dev
 ```
 
-If PowerShell blocks the activate script, run this once first:
+Open the address it prints, usually http://localhost:5173/cv-rag-tailor/.
 
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+To build and serve the production files exactly as GitHub Pages does:
+
+```bash
+npm run build
+npm run preview
 ```
 
-**macOS / Linux:**
+### Tests
+
+```bash
+cd web
+npm test        # 104 tests, vitest + jsdom
+```
+
+The Python app has its own suite:
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q       # 93 tests
+```
+
+The browser tests cover text normalisation and the skill lexicon, requirement extraction, evidence parsing, the coverage matrix (including requirements that name no skill), BM25 retrieval, the three verification gates, provenance labels, page budgets, the parseability checks, PDF layout geometry, DOCX structure and file intake errors, the end-to-end pipeline on the sample pair, and both exports.
+
+## Which build does what
+
+| | Browser build | Local Python app |
+| --- | --- | --- |
+| Install | none | Python 3.10+ |
+| Your CV stays on your machine | yes, in the tab | yes, in memory |
+| Requirement coverage with evidence | yes | yes |
+| Provenance on every line | yes | yes |
+| Verification gate | yes | yes |
+| Parseability checks | from the real PDF or DOCX layout | from extracted text |
+| DOCX export | yes | yes |
+| PDF export | no | yes |
+| Page budget (1 or 2 pages) | yes | yes |
+| Batch ranking of several jobs | no | yes |
+| Application tracker | no | yes, local SQLite |
+| HTTP API | no | yes |
+
+## The local Python app
 
 ```bash
 git clone https://github.com/dcr6174/cv-rag-tailor.git
 cd cv-rag-tailor
 python3 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 uvicorn cv_tailor.api:app --app-dir src
 ```
 
-Then open http://127.0.0.1:8000 in your browser.
+Open http://127.0.0.1:8000. On Windows, if PowerShell blocks the activate script, run `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` once.
 
-## Try it in one click
+![The local app: coverage matrix](docs/screenshot-results.png)
+![The local app: a line and its evidence](docs/screenshot-proof.png)
+![The local app: the application tracker](docs/screenshot-tracker.png)
 
-1. Start the app and open http://127.0.0.1:8000.
-2. Click **Load the sample job + CV**.
-3. Click **Tailor my CV**.
-4. Click any tailored line to see the evidence it came from, connected by a line. Check the coverage matrix, the parseability checks, and the provenance labels.
-5. Click **Download DOCX** or **Download PDF**.
+### The local app's extra features
 
-The sample pair covers 1 of 2 hard requirements fully, reports Playwright, CI/CD, and performance testing as honest gaps, and never inserts them into the tailored CV.
-
-## Batch ranking
-
-Open the **Batch rank JDs** tab, paste your base CV and several job descriptions separated by a line containing only `---`, and click **Rank these jobs**. You get a sorted table: weighted coverage, hard/preferred requirement counts, and top gaps for each role.
-
-## Tracker
-
-CSV export prefixes formula-like text with an apostrophe, even after leading spaces. This affects the exported cells only. Your saved application keeps the original text.
-
-The **Tracker** tab (or http://127.0.0.1:8000/#tracker) is a small job-hunt board built on the same pipeline.
-
-- **Add an application.** Paste the job description, plus an optional job URL. The URL is only stored; nothing is fetched. If you leave company and role blank, they are guessed from the JD text (for example "Acme | Backend Developer" or "Globex is hiring a data analyst"). Anything it cannot work out stays "Unknown company" or "Untitled role" for you to edit.
-- **Tailor per job.** Click **Tailor for this job** to run the normal pipeline on the stored JD and your base CV. The tracker saves the full result: coverage matrix, tailored lines, gaps, and a **match score**. That score is the weighted share of JD requirements your CV covers (hard requirements count fully, preferred ones half). It summarises the matrix, which is always shown next to it. It does not predict how an ATS will rank you.
-- **Re-export any time.** **Download DOCX** and **Download PDF** rebuild the files from the saved result with the same exporters.
-- **Move cards with the keyboard.** Each card has a **Move to...** menu that lists only the allowed next statuses. Nothing is drag-only. You can't skip from saved straight to offer, and a rejected or withdrawn application can be reopened as saved.
-- **Follow-ups, notes, stats.** Set a follow-up date and notes on each application. The header shows how many you track, how many are active, the average match score, and follow-ups due in the next 14 days, including overdue ones.
-- **Export CSV.** **Export CSV** downloads every application. Cells that start with `=`, `+`, `-`, or `@` are escaped so spreadsheets don't run them as formulas.
-
-**Where the data lives.** Everything goes into one SQLite file, by default `~/.cv-tailor/applications.db`. To use a different file, set `CV_TAILOR_DB`:
-
-```bash
-CV_TAILOR_DB=./my-hunt.db uvicorn cv_tailor.api:app --app-dir src
-```
-
-```powershell
-$env:CV_TAILOR_DB = "C:\Users\me\job-hunt.db"; uvicorn cv_tailor.api:app --app-dir src
-```
-
-The tracker form remembers the last base CV you pasted in your browser's local storage, so you don't have to paste it again for every application. To back up your data, copy the `.db` file. To wipe it, delete the file.
-
-## Common errors
-
-| Error | Fix |
-| --- | --- |
-| `python is not recognized` (Windows) | Reinstall Python and tick **Add python.exe to PATH**, then reopen PowerShell. |
-| `cannot be loaded because running scripts is disabled` | Run `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` once. |
-| `No module named 'cv_tailor'` | Start the server with `--app-dir src` from the repo folder, as shown above. |
-| `port 8000 is already in use` | Use another port: `uvicorn cv_tailor.api:app --app-dir src --port 8001`. |
-| `Unsupported file type` | Upload .txt, .md, .pdf, or .docx only. |
-| `No readable text was found` | The PDF may be a scanned image; export it as text first. |
-
-## API
+- **Page budget.** Choose a one-page or two-page CV. The strongest evidence is selected to fit, and omissions are logged.
+- **Batch ranking.** Paste several job descriptions separated by a line containing only `---` and see which roles your CV fits best, ranked by hard-requirement coverage.
+- **Application tracker.** Keep every application in a local SQLite file (`~/.cv-tailor/applications.db`), tailor each against its stored posting, and move it through saved, applied, interview, offer, rejected, or withdrawn. Set `CV_TAILOR_DB` to use another file.
+- **DOCX and PDF export** with the coverage report attached.
+- **HTTP API** for everything above. Interactive docs at http://127.0.0.1:8000/docs.
 
 | Endpoint | Purpose |
 | --- | --- |
-| `GET /` | Browser interface |
+| `GET /` | Local browser interface |
 | `GET /health` | Health check |
 | `GET /samples` | Sample job description and CV |
 | `POST /tailor` | Tailor pasted text (`job_description`, `base_cv`, `page_budget` 1-2) |
@@ -131,30 +172,52 @@ The tracker form remembers the last base CV you pasted in your browser's local s
 | `POST /rank` | Rank several job descriptions against one CV |
 | `POST /export/docx` | Download the tailored CV as DOCX |
 | `POST /export/pdf` | Download the tailored CV as PDF |
-| `GET /api/applications` | List tracked applications (optional `?status=`) |
-| `POST /api/applications` | Create an application (`jd_text`, optional `job_url`, `company`, `role`, `base_cv`, `notes`, `follow_up`) |
-| `GET /api/applications/{id}` | One application, including the stored tailored output |
-| `PATCH /api/applications/{id}` | Edit fields or change status (invalid transitions return 409) |
-| `DELETE /api/applications/{id}` | Delete an application |
-| `POST /api/applications/{id}/tailor` | Run the pipeline on the stored JD + base CV (optional `base_cv`, `page_budget`) and save the result and match score |
-| `GET /api/applications/{id}/export/docx` / `pdf` | Re-export the saved tailored CV |
+| `GET /api/applications` | List tracked applications |
+| `POST /api/applications/{id}/tailor` | Run the pipeline on a stored posting |
 | `GET /api/applications/export.csv` | All applications as CSV |
-| `GET /api/stats` | Counts per status, average match score, upcoming and overdue follow-ups |
+| `GET /api/stats` | Counts per status, average coverage, follow-ups due |
 
-Interactive API docs: http://127.0.0.1:8000/docs
+## How the coverage is decided
 
-## Tests
-
-```bash
-pip install -r requirements-dev.txt
-pytest
-```
-
-The tests cover evidence parsing, requirement extraction, BM25 retrieval, the verification gates, provenance labels, page budgets, batch ranking, the API, and both export formats. For the tracker they also cover the SQLite repository, status transitions, stats, CSV export, company/role detection, and its API endpoints. Each tracker test uses its own temporary database.
+1. **The CV becomes evidence.** Every line is a record with its section, skills, dates and numbers, and it keeps the line number it came from.
+2. **The posting becomes requirements.** Sentences and bullets are split, hard and preferred are separated, stated years are read per requirement, and headings like `Requirements:` or `Acme | Senior Engineer` are not treated as requirements.
+3. **Each requirement is matched.** A requirement is covered only when a line carries every skill it names, partly covered when it carries some, and not found when no line does. A requirement that names nothing in the local skill list is matched on its own words and labelled as such, so it is never quietly called missing.
+4. **The draft is composed from your own lines.** The most relevant evidence comes first inside the page budget. A clause can move to the front of a bullet, which is why that line is labelled `rephrased`.
+5. **The gate runs last.** Numbers must exist in your CV, names must exist in your CV, and every non-copied sentence must be backed by the evidence it cites. Failures are removed, not warned about.
 
 ## Privacy
 
-- No accounts, no tracking, no external API calls.
-- Uploaded files are read into memory, text is extracted, and the bytes are discarded. (The tracker stores the JD and base CV text you save with an application.)
-- Nothing you paste or upload leaves your computer.
-- Tracked applications are stored only in your local SQLite file (`CV_TAILOR_DB`). Job URLs are saved as text and never fetched.
+- No accounts, no analytics, no third-party scripts, no fonts fetched from a CDN.
+- The browser build makes no network requests at all: the page is served with `connect-src 'none'`, and the only fetches are the page's own files.
+- The file you drop is read in the tab and dropped when you close it. It is never written to disk by the app.
+- The local app keeps uploaded text in memory and stores only what you add to the tracker, in your own SQLite file. Job URLs are saved as text and never fetched.
+
+## Project layout
+
+```text
+web/                 browser build (Vite, TypeScript, no framework)
+  src/lib/           text, requirements, evidence, retrieval, coverage, tailor, verify, parseability
+  src/lib/extract/   pdf.js extraction, DOCX package reading, file intake
+  tests/             vitest suites
+src/cv_tailor/       Python service and its local UI
+samples/             the made-up CV and posting used by both builds
+docs/                screenshots
+```
+
+## Common errors
+
+| Error | Fix |
+| --- | --- |
+| `npm: command not found` | Install Node.js 20 or newer from https://nodejs.org and reopen the terminal. |
+| `This PDF has no text layer` | The PDF is a scan or an image export. Export it again as a text PDF, or upload the DOCX. |
+| `This PDF is password protected` | Remove the password in your PDF reader, then upload it again. |
+| `"doc" files cannot be read here` | Save the file as `.docx` and upload that. |
+| `That file is larger than 5 MB` | Export a smaller file. A CV should be well under 1 MB. |
+| `Paste the whole job description` | The box needs the posting text, at least 40 characters. |
+| `python is not recognized` (Windows) | Reinstall Python and tick **Add python.exe to PATH**, then reopen PowerShell. |
+| `No module named 'cv_tailor'` | Start the local app with `--app-dir src` from the repository folder. |
+| `port 8000 is already in use` | Use another port: `uvicorn cv_tailor.api:app --app-dir src --port 8001`. |
+
+## License
+
+MIT. Built by [Chandrashekhar Reddy](https://github.com/dcr6174).
