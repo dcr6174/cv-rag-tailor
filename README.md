@@ -7,8 +7,9 @@ There are two builds of the same idea, and the rules are the same in both:
 - **Browser build** at **https://dcr6174.github.io/cv-rag-tailor/** runs entirely in the page. No install, no upload, no account. This is the one to use.
 - **Local Python app** adds DOCX and PDF export, batch ranking of several job descriptions, a page budget, and an application tracker that lives in a local SQLite file.
 
-![The browser build on a desktop](docs/screenshot-web-desktop.png)
-![The browser build on a phone](docs/screenshot-web-mobile.png)
+![The browser build: start screen](docs/screenshot-web-home.png)
+![Requirement coverage, with the line that covers each requirement](docs/screenshot-web-desktop.png)
+![The same report on a phone](docs/screenshot-web-mobile.png)
 
 ## Use it in the browser
 
