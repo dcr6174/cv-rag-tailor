@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grounded CV RAG Tailor</title>
+<meta name="description" content="Tailor a CV to a job description and see the evidence behind every line. Requirement coverage instead of a fake ATS score, a verification gate before anything is written, and DOCX or PDF export.">
+<style>
+  :root { color-scheme: light dark; --ink:#16181d; --muted:#5b6270; --line:#e3e6ec; --bg:#ffffff; --card:#f7f8fa; --accent:#1f6feb; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#e8eaee; --muted:#a2a9b6; --line:#2a2e37; --bg:#0f1116; --card:#171a21; --accent:#6ea8ff; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 56px 20px 80px; }
+  h1 { font-size: clamp(28px, 4vw, 40px); line-height:1.2; margin:0 0 12px; letter-spacing:-0.02em; }
+  .lede { font-size: 19px; color: var(--muted); margin: 0 0 32px; max-width: 62ch; }
+  h2 { font-size: 20px; margin: 40px 0 12px; }
+  ul { padding-left: 20px; margin: 0 0 8px; }
+  li { margin: 6px 0; }
+  figure { margin: 24px 0; }
+  img { width: 100%; height: auto; display:block; border:1px solid var(--line); border-radius:10px; }
+  figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  pre { background: var(--card); border:1px solid var(--line); border-radius:10px; padding: 14px 16px; overflow-x:auto; font-size: 14px; }
+  code { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  .note { background: var(--card); border:1px solid var(--line); border-radius:10px; padding: 16px 18px; color: var(--muted); }
+  a { color: var(--accent); }
+  footer { margin-top: 48px; padding-top: 20px; border-top:1px solid var(--line); color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Grounded CV RAG Tailor</h1>
+  <p class="lede">Tailor a CV to a job description, and see the evidence behind every line it suggests. Nothing is written that your own CV cannot back up.</p>
+
+  <p>This is a Python app that runs on your machine. Everything below is from that local app, on the sample job and CV it ships with.</p>
+
+  <h2>What it does</h2>
+  <ul>
+    <li><strong>Requirement coverage, not a fake ATS score.</strong> The job description is broken into hard requirements and the matrix shows which ones your CV already meets.</li>
+    <li><strong>A verification gate, not a prompt.</strong> Every generated line has to clear a number allowlist, an entity allowlist and an entailment check, or it is blocked and removed.</li>
+    <li><strong>Provenance on every line.</strong> Each one is labelled verbatim, rephrased or reframed, and clicking it shows the CV evidence it came from.</li>
+    <li><strong>Export and track.</strong> DOCX or PDF out with the coverage report attached, and a local tracker for the applications you send.</li>
+  </ul>
+
+  <figure>
+    <img src="screenshot-home.png" alt="Start screen: load the sample job and CV, or paste your own.">
+    <figcaption>Start screen. Load the sample pair or paste your own job description and CV.</figcaption>
+  </figure>
+  <figure>
+    <img src="screenshot-results.png" alt="Requirement coverage matrix with the job requirements and which ones the CV meets.">
+    <figcaption>The coverage matrix: what the job asks for, and what your CV actually answers.</figcaption>
+  </figure>
+  <figure>
+    <img src="screenshot-proof.png" alt="A suggested line with the CV evidence it was built from.">
+    <figcaption>Click any suggested line to see the evidence it was built from.</figcaption>
+  </figure>
+  <figure>
+    <img src="screenshot-tracker.png" alt="The local job application tracker.">
+    <figcaption>The application tracker, kept in a local SQLite file.</figcaption>
+  </figure>
+
+  <h2>Run it</h2>
+  <pre><code>git clone https://github.com/dcr6174/cv-rag-tailor
+cd cv-rag-tailor
+pip install -r requirements.txt
+uvicorn cv_tailor.api:app --app-dir src</code></pre>
+  <p class="note">This page is a preview of the app, not a hosted copy of it: tailoring needs the local Python service, so the screenshots and the command above are how to try it. Source, tests and the full README are in <a href="https://github.com/dcr6174/cv-rag-tailor">github.com/dcr6174/cv-rag-tailor</a>.</p>
+
+  <footer>Built by <a href="https://github.com/dcr6174">Chandrashekhar Reddy</a>. MIT licensed.</footer>
+</main>
+</body>
+</html>
